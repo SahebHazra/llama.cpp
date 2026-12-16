@@ -2164,7 +2164,14 @@ void ggml_vec_dot_q3_K_q8_K(int n, float * GGML_RESTRICT s, size_t bs, const voi
 #endif
 }
 
+#include "ivybridge-q4k.h"
+
 void ggml_vec_dot_q4_K_q8_K(int n, float * GGML_RESTRICT s, size_t bs, const void * GGML_RESTRICT vx, size_t bx, const void * GGML_RESTRICT vy, size_t by, int nrc) {
+#if defined(GGML_IVYBRIDGE_Q4K_V1) && defined(__AVX__) && !defined(__AVX2__)
+    ggml_vec_dot_q4_K_q8_K_ivy(n, s, bs, vx, bx, vy, by, nrc);
+    return;
+#endif
+
     assert(n % QK_K == 0);
     assert(nrc == 1);
     UNUSED(nrc);
